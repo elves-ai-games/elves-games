@@ -3,7 +3,6 @@
   --page: #0c0e20;
   --card: #191d36;
   --border: #303651;
-  --button: #20243f;
   --text: #f6f7ff;
   --muted: #b2bad5;
   --mint: #62f4c2;
@@ -57,7 +56,7 @@ img, svg { display: block; }
   border-bottom: 1px solid #2b2b53;
   padding-top: env(safe-area-inset-top);
 }
-.bar, .brand, nav, nav a, .tool, h2, .actions, .play, .toolbar, footer, footer p {
+.bar, .brand, nav, nav a, .tool, h2, .play, .toolbar, footer, footer p {
   display: flex;
   align-items: center;
 }
@@ -100,8 +99,6 @@ nav a[aria-current]::after {
   background: #1a1e36;
   transition: color var(--speed), background-color var(--speed), border-color var(--speed), transform var(--speed);
 }
-.org { padding-inline: 15px; background-color: #171a2f; }
-.org .arrow { width: 16px; height: 16px; margin-left: -3px; color: var(--muted); }
 
 .hero {
   height: clamp(252px, 21.4vw, 348px);
@@ -229,10 +226,9 @@ h3 small {
 .blue { background: #203d62; color: #82cfff; }
 .gold { background: #4a382d; color: #ffcb78; }
 .details p { text-wrap: balance; margin: 8px 0 22px; font-size: 15px; color: var(--muted); line-height: 1.6; }
-.actions { margin-top: auto; gap: 12px; }
 .play {
   min-height: 44px;
-  flex: 1;
+  margin-top: auto;
   border-radius: 10px;
   justify-content: center;
   gap: 8px;
@@ -250,18 +246,6 @@ h3 small {
   border-radius: 17px;
 }
 .play:active { box-shadow: 0 1px 0 var(--shadow); background-color: #3ddeae; }
-.source {
-  flex: none;
-  position: relative;
-  width: 48px;
-  min-height: 46px;
-  margin-bottom: -2px;
-  padding: 0;
-  color: #d5daef;
-  background: var(--button);
-  border-color: #3b4161;
-}
-.source .icon { width: 21px; height: 21px; }
 .tool:active { transform: translateY(2px); }
 .empty {
   display: grid;
@@ -279,7 +263,6 @@ footer { justify-content: center; flex-wrap: wrap; margin-top: auto; padding: 40
 footer p { color: #9299ba; justify-content: center; flex-wrap: wrap; gap: 6px; font-size: 14px; }
 footer > span { flex: 1; height: 1px; background: #252943; }
 footer svg { shape-rendering: crispEdges; }
-footer a { font-weight: 600; }
 .visits { flex-basis: 100%; gap: 6px 22px; font-size: 13px; }
 .visits span { display: flex; align-items: center; gap: 5px; }
 .visits svg { color: var(--mint); }
@@ -296,7 +279,7 @@ footer a { font-weight: 600; }
   .play:hover { background: #86ffd3; }
   .tool:hover { background: #2c3253; border-color: #586389; }
   .favorite:hover { background: #0c1025da; color: #ffb0c5; }
-  nav a:hover, footer a:hover { color: var(--mint); }
+  nav a:hover { color: var(--mint); }
   .random:hover .icon { transform: rotate(15deg); }
   .random .icon { transition: transform var(--speed); }
 }
@@ -330,15 +313,12 @@ footer a { font-weight: 600; }
   .bar { min-height: 66px; }
   .brand img:first-child { width: 34px; height: auto; }
   .brand img:last-child { width: 137px; }
-  .org { padding-inline: 12px; }
   .hero { height: clamp(204px, 26vw, 235px); }
   h1 img { width: min(36vw, 320px); }
   h2 { font-size: 21px; gap: 8px; }
   .details { padding: 14px 13px 17px; }
   .details p { margin-bottom: 14px; }
   .grid { gap: 14px; }
-  .actions { gap: 8px; }
-  .source { width: 44px; }
   .favorite { inset: 8px 8px auto auto; width: 36px; height: 36px; }
   .favorite::before { inset: -5px; }
   h3 { font-size: 19px; gap: 8px; }
@@ -349,7 +329,6 @@ footer a { font-weight: 600; }
   .bar { flex-wrap: wrap; padding-top: 10px; row-gap: 4px; }
   nav { order: 3; width: 100%; height: 49px; justify-content: space-around; gap: 0; }
   nav a { font-size: 15px; }
-  .org { min-height: 38px; font-size: 14px; gap: 7px; }
   .brand img:last-child { width: 139px; }
   .hero { height: clamp(170px, 30vw, 210px); gap: 7px; padding-bottom: 28px; background-size: 100% 100%, 106% 114%; }
   h1 { gap: 12px; }
@@ -378,8 +357,6 @@ footer a { font-weight: 600; }
   h2 { font-size: 20px; }
   h2 .icon { width: 21px; height: 21px; }
   h3 { font-size: 21px; gap: 10px; }
-  .actions { gap: 12px; }
-  .source { width: 48px; }
   .favorite { inset: 11px 11px auto auto; width: 40px; height: 40px; }
   .cover { aspect-ratio: 1.87; }
   footer { column-gap: 12px; }
@@ -388,7 +365,6 @@ footer a { font-weight: 600; }
   .container { width: calc(100% - 26px); }
   nav a { gap: 4px; font-size: 13px; }
   .brand img:last-child { width: 124px; }
-  .org .arrow { display: none; }
   .hero p::before, .hero p::after { display: none; }
   h2 { font-size: 18px; gap: 6px; }
   .details p { font-size: 14px; }
