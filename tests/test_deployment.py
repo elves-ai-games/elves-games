@@ -7,7 +7,7 @@ from threading import Thread
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
-from urllib.request import ProxyHandler, build_opener
+from urllib.request import ProxyHandler, Request, build_opener
 from xml.etree import ElementTree
 
 from deploy import release, trigger
@@ -83,6 +83,24 @@ class SiteTest(unittest.TestCase):
                 self.publish(2, 'b' * 40)
         self.assertEqual(self.get('/'), b'home')
         self.assertEqual(self.get('/revision.txt'), b'a' * 40 + b'\n')
+
+    def test_conditional_refresh_through_tunnel(self):
+        self.publish(1)
+        for path in ['/', '/revision.txt']:
+            req = Request(self.origin + path, headers={'If-None-Match': '"old"'})
+            with self.client.open(req, timeout=3) as response:
+                self.assertEqual(response.status, 200)
+                self.assertIn('no-store', response.headers['Cache-Control'])
+        url = self.origin + '/assets/cover.webp'
+        with self.client.open(url, timeout=3) as response:
+            tag = response.headers['ETag']
+        req = Request(url, headers={'If-None-Match': tag})
+        with self.assertRaises(HTTPError) as exc:
+            self.client.open(req, timeout=3)
+        with exc.exception as response:
+            self.assertEqual(response.code, 304)
+            self.assertIsNone(response.headers.get('Content-Length'))
+            self.assertEqual(response.read(), b'')
 
 
 class TriggerTest(unittest.TestCase):

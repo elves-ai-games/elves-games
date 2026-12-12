@@ -111,8 +111,16 @@ def publish(archive, sha, run, digest, root=RELEASES, origin=ORIGIN):
         os.close(lock)
 
 
+class PortalServer(ThreadingHTTPServer):
+    # The tunnel may open one connection per asset on the initial page load.
+    request_queue_size = 128
+
+
 class Site(BaseHTTPRequestHandler):
     """Only expose a release's public files and two monitoring paths."""
+
+    protocol_version = 'HTTP/1.1'
+    timeout = 15
 
     def do_GET(self):
         path = self.path.partition('?')[0]
@@ -133,13 +141,18 @@ class Site(BaseHTTPRequestHandler):
                 return self.send_error(404)
         except (OSError, ValueError):
             return self.send_error(404)
+        # Keep HTML and the release pointer fresh. A 304 has no body, and the
+        # tunnel must not be told to expect the full representation's length.
+        reusable = name not in ('index.html', 'healthz', 'revision.txt')
         tag = '"' + hashlib.sha256(data).hexdigest() + '"'
-        cached = self.headers.get('If-None-Match') == tag
+        cached = reusable and self.headers.get('If-None-Match') == tag
         self.send_response(304 if cached else 200)
-        self.send_header('Content-Type', mime)
-        self.send_header('Content-Length', str(len(data)))
-        self.send_header('ETag', tag)
-        self.send_header('Cache-Control', 'no-cache, no-transform')
+        if not cached:
+            self.send_header('Content-Type', mime)
+            self.send_header('Content-Length', str(len(data)))
+        if reusable:
+            self.send_header('ETag', tag)
+        self.send_header('Cache-Control', 'no-cache, no-transform' if reusable else 'no-store, no-transform')
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Content-Security-Policy', "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'")
         self.end_headers()
@@ -150,7 +163,7 @@ class Site(BaseHTTPRequestHandler):
 
 
 def server(address=ADDRESS, root=RELEASES):
-    httpd = ThreadingHTTPServer(address, Site)
+    httpd = PortalServer(address, Site)
     httpd.releases = root.resolve()
     return httpd
 
