@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project>
+  <description>Publish Elves Games from GitHub Actions.</description>
+  <properties>
+    <jenkins.model.BuildDiscarderProperty>
+      <strategy class="hudson.tasks.LogRotator">
+        <daysToKeep>14</daysToKeep><numToKeep>10</numToKeep>
+        <artifactDaysToKeep>-1</artifactDaysToKeep><artifactNumToKeep>-1</artifactNumToKeep>
+      </strategy>
+    </jenkins.model.BuildDiscarderProperty>
+    <hudson.model.ParametersDefinitionProperty>
+      <parameterDefinitions>
+        <hudson.model.StringParameterDefinition><name>SOURCE_SHA</name><trim>true</trim></hudson.model.StringParameterDefinition>
+        <hudson.model.StringParameterDefinition><name>RUN_NUMBER</name><trim>true</trim></hudson.model.StringParameterDefinition>
+        <hudson.model.StringParameterDefinition><name>SITE_SHA256</name><trim>true</trim></hudson.model.StringParameterDefinition>
+        <hudson.model.FileParameterDefinition><name>site.tar.gz</name></hudson.model.FileParameterDefinition>
+      </parameterDefinitions>
+    </hudson.model.ParametersDefinitionProperty>
+  </properties>
+  <scm class="hudson.scm.NullSCM"/>
+  <disabled>false</disabled>
+  <concurrentBuild>false</concurrentBuild>
+  <canRoam>false</canRoam>
+  <builders>
+    <hudson.tasks.Shell>
+      <command>#!/bin/sh
+set -eu
+exec /usr/bin/python3 -IB "@ROOT@/deploy/release.py" publish "$SOURCE_SHA" "$RUN_NUMBER" "$SITE_SHA256"
+</command>
+    </hudson.tasks.Shell>
+  </builders>
+  <publishers/>
+  <buildWrappers/>
+</project>

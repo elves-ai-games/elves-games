@@ -1,0 +1,26 @@
+[
+  {
+    "repo": "popkart",
+    "name": "跑跑卡丁车",
+    "genre": "竞速",
+    "color": "violet",
+    "description": "漂移过弯，攒满氮气冲过终点线。",
+    "url": "https://popkart.kenshi.top/"
+  },
+  {
+    "repo": "bubble-arena",
+    "name": "泡泡堂",
+    "genre": "对战",
+    "color": "blue",
+    "description": "推开木箱，用水泡堵住对手的退路。",
+    "url": "https://bubble-arena.kenshi.top/"
+  },
+  {
+    "repo": "gold-miner",
+    "name": "猫咪淘金记",
+    "genre": "休闲",
+    "color": "gold",
+    "description": "看准时机出钩，帮小猫捞起黄金和宝石。",
+    "url": "https://goldminer.kenshi.top/"
+  }
+]

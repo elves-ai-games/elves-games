@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>精灵游戏厅 · Elves Games</title>
+  <meta name="description" content="在精灵游戏厅玩跑跑卡丁车、泡泡堂和猫咪淘金记。Elves AI Games 的开源网页游戏，打开浏览器就能玩。">
+  <meta name="theme-color" content="#0d1022">
+  <meta property="og:title" content="精灵游戏厅 · Elves Games">
+  <meta property="og:description" content="选一款开源小游戏，点击即玩。">
+  <meta property="og:image" content="https://games.kenshi.top/assets/arcade.webp">
+  <meta property="og:url" content="https://games.kenshi.top/">
+  <link rel="icon" type="image/svg+xml" href="assets/sprout.svg">
+  <link rel="preload" href="assets/valley.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="gamepad" viewBox="0 0 24 24">
+      <path d="M8 5h8c2.2 0 3.8 1.6 4.4 4.2l1.5 7a2.7 2.7 0 0 1-4.6 2.5L14.8 16H9.2l-2.5 2.7a2.7 2.7 0 0 1-4.6-2.5l1.5-7C4.2 6.6 5.8 5 8 5Z"/>
+      <path d="M8 8.5v4m-2-2h4m5 1h.2m2.3-2h.2"/>
+    </symbol>
+    <symbol id="heart" viewBox="0 0 24 24">
+      <path d="M20.1 5.6a5.55 5.55 0 0 0-7.85 0L12 5.85l-.25-.25a5.55 5.55 0 0 0-7.85 7.85L12 21l8.1-7.55a5.55 5.55 0 0 0 0-7.85Z"/>
+    </symbol>
+    <symbol id="history" viewBox="0 0 24 24">
+      <path d="M3 11a9 9 0 1 1 2.4 7M3 5.5V11h5.5M12 7v5l3.5 2"/>
+    </symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="github" viewBox="0 0 16 16">
+      <path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+    </symbol>
+    <symbol id="dice" viewBox="0 0 24 24">
+      <g transform="rotate(-15 12 12)"><rect x="4" y="4" width="16" height="16" rx="3"/>
+        <path stroke-width="2.6" d="M8 8h.01M16 8h.01M12 12h.01M16 16h.01M8 16h.01"/>
+      </g>
+    </symbol>
+    <symbol id="play" viewBox="0 0 24 24">
+      <path stroke="none" fill="currentColor" d="M5 5.12c0-1.9 1.62-2.85 3.26-1.94l12.01 6.94a2.15 2.15 0 0 1 0 3.76L8.26 20.82C6.62 21.73 5 20.78 5 18.88Z"/>
+    </symbol>
+    <symbol id="tiles" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+      <rect x="2" y="2" width="8.5" height="8.5" rx="2"/><rect x="13.5" y="2" width="8.5" height="8.5" rx="2"/>
+      <rect x="2" y="13.5" width="8.5" height="8.5" rx="2"/><rect x="13.5" y="13.5" width="8.5" height="8.5" rx="2"/>
+    </symbol>
+    <symbol id="spark" viewBox="0 0 11 13">
+      <path fill="#ff9d36" d="M5 1h1v3h1v1h1v1h3v2H8v1H7v1H6v3H5v-3H4V9H3V8H0V6h3V5h1V4h1z"/>
+      <path fill="#ffe066" d="M5 0h1v3h1v1h1v1h3v2H8v1H7v1H6v3H5V9H4V8H3V7H0V5h3V4h1V3h1z"/>
+      <path fill="#fff9b8" d="M5 3h1v2h1v1H6v1H5V6H4V5h1z"/>
+    </symbol>
+  </svg>
+
+  <a class="skip" href="#library">跳到游戏列表</a>
+  <header class="masthead">
+    <div class="container bar">
+      <a class="brand" href="./" aria-label="Elves Games 首页">
+        <img src="assets/sprout.svg" width="40" height="40" alt="">
+        <img src="assets/wordmark.svg" width="178" height="18" alt="Elves Games">
+      </a>
+      <nav aria-label="游戏导航" hidden>
+        <a href="#all" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#gamepad"/></svg>游戏大厅</a>
+        <a href="#favorites"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg>我的收藏</a>
+        <a href="#recent"><svg class="icon" aria-hidden="true"><use href="#history"/></svg>最近玩过</a>
+      </nav>
+      <a href="https://github.com/elves-ai-games" class="org tool" target="_blank" rel="noopener noreferrer" aria-label="在新标签页打开 Elves AI Games 的 GitHub 组织首页">
+        <svg class="icon" aria-hidden="true"><use href="#github"/></svg>GitHub<svg class="icon arrow" aria-hidden="true"><use href="#external"/></svg>
+      </a>
+    </div>
+  </header>
+  <main>
+    <div class="hero">
+      <h1>
+        <svg class="spark" aria-hidden="true"><use href="#spark"/></svg>
+        <img src="assets/title.svg" alt="精灵游戏厅" width="464" height="108">
+        <svg class="spark" aria-hidden="true"><use href="#spark"/></svg>
+      </h1>
+      <p>无需下载，点击即玩</p>
+    </div>
+    <section class="container library" id="library" aria-labelledby="list-title" tabindex="-1">
+      <div class="toolbar">
+        <h2>
+          <svg class="icon" aria-hidden="true"><use id="list-icon" href="#tiles"/></svg>
+          <span id="list-title">全部游戏</span>
+          <span class="count" id="count" hidden></span>
+        </h2>
+        <a class="random tool" target="_blank" rel="noopener noreferrer" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#dice"/></svg>随机游玩
+        </a>
+      </div>
+      <div class="grid">
+        <!-- games:start -->
+        <article class="game" data-game="popkart">
+          <div class="cover">
+            <img src="assets/popkart.webp" width="896" height="504" alt="">
+          </div>
+          <div class="details">
+            <h3><span>跑跑卡丁车</span><small class="violet">竞速</small></h3>
+            <p>漂移过弯，攒满氮气冲过终点线。</p>
+            <div class="actions">
+              <a class="play" href="https://popkart.kenshi.top/" target="_blank" rel="noopener noreferrer" aria-label="开始游戏，在新标签页打开跑跑卡丁车">
+                <svg class="icon" aria-hidden="true"><use href="#play"/></svg>开始游戏
+              </a>
+              <a class="source tool" href="https://github.com/elves-ai-games/popkart" target="_blank" rel="noopener noreferrer" aria-label="查看跑跑卡丁车源码" title="在 GitHub 查看源码">
+                <svg class="icon" aria-hidden="true"><use href="#github"/></svg>
+              </a>
+            </div>
+          </div>
+          <button class="favorite" type="button" hidden aria-label="收藏跑跑卡丁车" aria-pressed="false" title="加入收藏">
+            <svg class="icon" aria-hidden="true"><use href="#heart"/></svg>
+          </button>
+        </article>
+        <article class="game" data-game="bubble-arena">
+          <div class="cover">
+            <img src="assets/bubble-arena.webp" width="896" height="504" alt="">
+          </div>
+          <div class="details">
+            <h3><span>泡泡堂</span><small class="blue">对战</small></h3>
+            <p>推开木箱，用水泡堵住对手的退路。</p>
+            <div class="actions">
+              <a class="play" href="https://bubble-arena.kenshi.top/" target="_blank" rel="noopener noreferrer" aria-label="开始游戏，在新标签页打开泡泡堂">
+                <svg class="icon" aria-hidden="true"><use href="#play"/></svg>开始游戏
+              </a>
+              <a class="source tool" href="https://github.com/elves-ai-games/bubble-arena" target="_blank" rel="noopener noreferrer" aria-label="查看泡泡堂源码" title="在 GitHub 查看源码">
+                <svg class="icon" aria-hidden="true"><use href="#github"/></svg>
+              </a>
+            </div>
+          </div>
+          <button class="favorite" type="button" hidden aria-label="收藏泡泡堂" aria-pressed="false" title="加入收藏">
+            <svg class="icon" aria-hidden="true"><use href="#heart"/></svg>
+          </button>
+        </article>
+        <article class="game" data-game="gold-miner">
+          <div class="cover">
+            <img src="assets/gold-miner.webp" width="896" height="504" alt="">
+          </div>
+          <div class="details">
+            <h3><span>猫咪淘金记</span><small class="gold">休闲</small></h3>
+            <p>看准时机出钩，帮小猫捞起黄金和宝石。</p>
+            <div class="actions">
+              <a class="play" href="https://goldminer.kenshi.top/" target="_blank" rel="noopener noreferrer" aria-label="开始游戏，在新标签页打开猫咪淘金记">
+                <svg class="icon" aria-hidden="true"><use href="#play"/></svg>开始游戏
+              </a>
+              <a class="source tool" href="https://github.com/elves-ai-games/gold-miner" target="_blank" rel="noopener noreferrer" aria-label="查看猫咪淘金记源码" title="在 GitHub 查看源码">
+                <svg class="icon" aria-hidden="true"><use href="#github"/></svg>
+              </a>
+            </div>
+          </div>
+          <button class="favorite" type="button" hidden aria-label="收藏猫咪淘金记" aria-pressed="false" title="加入收藏">
+            <svg class="icon" aria-hidden="true"><use href="#heart"/></svg>
+          </button>
+        </article>
+        <!-- games:end -->
+      </div>
+      <div class="empty" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#heart"/></svg>
+        <h3></h3>
+        <p></p>
+        <a href="#all">返回游戏大厅</a>
+      </div>
+      <div role="status" class="sr-only"></div>
+    </section>
+  </main>
+  <footer class="container">
+    <span></span>
+    <p>Made with <svg viewBox="0 0 11 10" width="15" height="14" role="img" aria-label="love">
+      <path fill="#ff759a" d="M1 0h3v1h1v1h1V1h1V0h3v1h1v4h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V1h1z"/>
+      <path fill="#ffc3ce" d="M1 2h1V1h2v1H2v1H1z"/>
+    </svg> by <a href="https://github.com/elves-ai-games" target="_blank" rel="noopener noreferrer">Elves AI Games</a></p>
+    <span></span>
+  </footer>
+</body>
+</html>
