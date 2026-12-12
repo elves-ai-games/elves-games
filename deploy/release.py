@@ -101,8 +101,10 @@ def publish(archive, sha, run, digest, root=RELEASES, origin=ORIGIN):
         except Exception:
             switch(root, previous)
             raise
+        # The site owner's initial release is read-only to Jenkins. Keep it
+        # as a recovery copy and only rotate the versions created by CI.
         history = [p for p in root.iterdir() if VERSION.fullmatch(p.name)
-                   and p.is_dir() and not p.is_symlink() and p != dest]
+                   and not p.name.startswith('0-') and p.is_dir() and not p.is_symlink() and p != dest]
         for old in sorted(history, key=lambda p: int(p.name.split('-')[0]), reverse=True)[2:]:
             if old.name != previous:
                 shutil.rmtree(old)

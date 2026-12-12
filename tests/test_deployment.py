@@ -84,6 +84,14 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(self.get('/'), b'home')
         self.assertEqual(self.get('/revision.txt'), b'a' * 40 + b'\n')
 
+    def test_ci_rotates_its_own_releases_only(self):
+        for run in range(5):
+            self.publish(run)
+        versions = sorted(p.name.split('-')[0] for p in self.root.iterdir()
+                          if release.VERSION.fullmatch(p.name))
+        self.assertEqual(versions, ['0', '2', '3', '4'])
+        self.assertEqual(release.current(self.root), '4-' + 'a' * 40)
+
     def test_conditional_refresh_through_tunnel(self):
         self.publish(1)
         for path in ['/', '/revision.txt']:
