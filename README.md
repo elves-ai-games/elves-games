@@ -6,6 +6,8 @@
 
 点击卡片即可在新标签页打开游戏，右下角的 GitHub 图标链接到对应仓库。收藏和最近玩过的游戏只保存在当前浏览器中。关闭 JavaScript 也能打开游戏。
 
+页脚显示今日和累计访问次数。每次打开或刷新大厅计一次，切换栏目不重复计数。今日次数按北京时间零点重置。直接打开本地文件、关闭 JavaScript 或统计服务不可用时，页面会隐藏统计。
+
 ## 更新游戏列表
 
 1. 在 `games.json` 中填写组织内仓库名、中文标题、类型、标签颜色、介绍和公网 HTTPS 地址。
@@ -30,6 +32,10 @@ python3 -B -m unittest discover -s tests
 GitHub Actions 在推送 `main` 或手动运行时检查清单和测试。通过后，工作流只把当前提交的 `index.html`、`style.css`、`app.js` 与 `assets/` 打包发送给 Jenkins 的 `elves-games` 任务。Jenkins 调用主机上预先安装的发布脚本，校验文件及提交号，原子切换版本，并在源站检查失败时回退。工作流等待本次队列任务结束，再核对公网 [版本号](https://games.kenshi.top/revision.txt)、HTML、CSS 和 JavaScript。
 
 源站通过 systemd 用户服务 `elves-games.service` 在本机回环地址监听。独立的 `elves-games-cloudflared.service` 负责公网访问。常规更新只需推送主分支，不需要重启 Jenkins。
+
+### 已部署站点启用访问统计
+
+Jenkins 只发布静态文件。首次启用统计时，站点所有者需将新版 `deploy/release.py` 同步到服务器的 `~/services/elves-games/deploy/release.py`，保留 Jenkins 的读取权限，然后执行 `systemctl --user restart elves-games.service`。源站会自动创建 `~/services/elves-games/visits.sqlite3`，仅保存日期和每日访问次数。发布和回滚都不会清空数据。
 
 ### 首次安装
 

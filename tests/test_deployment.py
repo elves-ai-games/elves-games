@@ -1,5 +1,8 @@
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 import hashlib
 import io
+import json
 from pathlib import Path
 import tarfile
 import tempfile
@@ -17,7 +20,8 @@ class SiteTest(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.root = Path(temp.name).resolve()
+        self.root = Path(temp.name).resolve() / 'releases'
+        self.root.mkdir()
         self.archive = self.root / 'site.tar.gz'
         self.files = {'index.html': b'home', 'app.js': b'script', 'style.css': b'css',
                       'assets/cover.webp': b'cover'}
@@ -44,6 +48,50 @@ class SiteTest(unittest.TestCase):
     def get(self, path):
         with self.client.open(self.origin + path, timeout=3) as response:
             return response.read()
+
+    def visit(self):
+        request = Request(self.origin + '/api/visits', method='POST')
+        with self.client.open(request, timeout=3) as response:
+            self.assertEqual(response.headers.get_content_type(), 'application/json')
+            self.assertIn('no-store', response.headers['Cache-Control'])
+            return json.load(response)
+
+    def test_visits_across_releases_and_beijing_midnight(self):
+        self.publish(1)
+        with patch.object(release, 'datetime') as clock:
+            now = datetime(2026, 1, 1, 15, 59, tzinfo=timezone.utc)
+            clock.now.side_effect = lambda tz: now.astimezone(tz)
+            self.assertEqual(self.visit(), {'today': 1, 'total': 1})
+            self.publish(2)
+            self.get('/')
+            self.get('/healthz')
+            self.assertEqual(self.visit(), {'today': 2, 'total': 2})
+            now = datetime(2026, 1, 1, 16, tzinfo=timezone.utc)
+            self.assertEqual(self.visit(), {'today': 1, 'total': 3})
+
+    def test_concurrent_visits(self):
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            visits = [pool.submit(self.visit) for _ in range(12)]
+            self.assertEqual(sorted(v.result()['total'] for v in visits), list(range(1, 13)))
+
+    def test_guarded_visit_endpoint(self):
+        self.publish(1)
+        self.assertEqual(self.visit(), {'today': 1, 'total': 1})
+        for path in ('/visits.sqlite3', '/api/visits'):
+            with self.assertRaises(HTTPError) as exc:
+                self.get(path)
+            self.assertEqual(exc.exception.code, 404)
+            exc.exception.close()
+        url = self.origin + '/api/visits'
+        for request, status in [
+            (Request(url, method='POST', headers={'Sec-Fetch-Site': 'cross-site'}), 403),
+            (Request(url, data=b'unexpected'), 400),
+        ]:
+            with self.assertRaises(HTTPError) as exc:
+                self.client.open(request, timeout=3)
+            self.assertEqual(exc.exception.code, status)
+            exc.exception.close()
+        self.assertEqual(self.visit()['total'], 2)
 
     def test_versions_and_retries(self):
         self.publish(1)

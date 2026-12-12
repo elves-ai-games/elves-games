@@ -275,11 +275,16 @@ h3 small {
 .empty .icon { font-size: 32px; color: var(--mint); }
 .empty h3 { color: var(--text); font-size: 21px; }
 .empty a { color: var(--mint); padding: 11px 16px; font-weight: 600; }
-footer { justify-content: center; margin-top: auto; padding: 50px 0 max(34px, env(safe-area-inset-bottom)); gap: 24px; }
+footer { justify-content: center; flex-wrap: wrap; margin-top: auto; padding: 40px 0 max(28px, env(safe-area-inset-bottom)); gap: 10px 24px; }
 footer p { color: #9299ba; justify-content: center; flex-wrap: wrap; gap: 6px; font-size: 14px; }
-footer span { flex: 1; height: 1px; background: #252943; }
+footer > span { flex: 1; height: 1px; background: #252943; }
 footer svg { shape-rendering: crispEdges; }
 footer a { font-weight: 600; }
+.visits { flex-basis: 100%; gap: 6px 22px; font-size: 13px; }
+.visits span { display: flex; align-items: center; gap: 5px; }
+.visits svg { color: var(--mint); }
+.visits span:last-child svg { color: #b9a5ff; }
+.visits b { color: #d5daef; font-variant-numeric: tabular-nums; }
 
 @media (hover: hover) {
   .game:has(.play:hover) {
@@ -377,7 +382,7 @@ footer a { font-weight: 600; }
   .source { width: 48px; }
   .favorite { inset: 11px 11px auto auto; width: 40px; height: 40px; }
   .cover { aspect-ratio: 1.87; }
-  footer { gap: 12px; }
+  footer { column-gap: 12px; }
 }
 @media (max-width: 364px) {
   .container { width: calc(100% - 26px); }

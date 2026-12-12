@@ -1,12 +1,16 @@
-"""Serve and atomically publish the static portal on the host. Standard library only."""
+"""Serve the portal, count visits and publish static releases. Standard library only."""
+from contextlib import closing
+from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.request import ProxyHandler, build_opener
 import fcntl
 import hashlib
+import json
 import os
 import re
 import shutil
+import sqlite3
 import sys
 import tarfile
 import tempfile
@@ -21,6 +25,18 @@ TYPES = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
          '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml',
          '.webp': 'image/webp', '.txt': 'text/plain; charset=utf-8'}
 MAX_BYTES = 16 * 1024 * 1024
+BEIJING = timezone(timedelta(hours=8))
+
+
+def record_visit(database):
+    day = datetime.now(BEIJING).date().isoformat()
+    with closing(sqlite3.connect(database)) as db, db:
+        db.execute('CREATE TABLE IF NOT EXISTS visits (day TEXT PRIMARY KEY, views INTEGER NOT NULL)')
+        db.execute('INSERT INTO visits (day, views) VALUES (?, 1) '
+                   'ON CONFLICT(day) DO UPDATE SET views = views + 1', (day,))
+        today = db.execute('SELECT views FROM visits WHERE day = ?', (day,)).fetchone()[0]
+        total = db.execute('SELECT SUM(views) FROM visits').fetchone()[0]
+        return {'today': today, 'total': total}
 
 
 def unpack(archive, dest, sha):
@@ -119,10 +135,29 @@ class PortalServer(ThreadingHTTPServer):
 
 
 class Site(BaseHTTPRequestHandler):
-    """Only expose a release's public files and two monitoring paths."""
+    """Serve public files, monitoring paths and the visit counter."""
 
     protocol_version = 'HTTP/1.1'
     timeout = 15
+
+    def do_POST(self):
+        if self.path != '/api/visits':
+            return self.send_error(404)
+        if self.headers.get('Sec-Fetch-Site', 'same-origin') != 'same-origin':
+            return self.send_error(403)
+        if self.headers.get('Content-Length', '0') != '0' or 'Transfer-Encoding' in self.headers:
+            return self.send_error(400)
+        try:
+            counts = record_visit(self.server.releases.parent / 'visits.sqlite3')
+        except sqlite3.Error:
+            return self.send_error(503)
+        data = json.dumps(counts).encode()
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/json')
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        self.wfile.write(data)
 
     def do_GET(self):
         path = self.path.partition('?')[0]

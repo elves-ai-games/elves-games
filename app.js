@@ -86,6 +86,19 @@
     setTimeout(render, 0);
   }
 
+  async function showVisits() {
+    if (location.protocol === 'file:') return;
+    try {
+      const response = await fetch('/api/visits', { method: 'POST' });
+      if (!response.ok) return;
+      const { today, total } = await response.json();
+      if (!Number.isSafeInteger(today) || !Number.isSafeInteger(total) || today < 1 || total < today) return;
+      document.getElementById('visits-today').textContent = today.toLocaleString('zh-CN');
+      document.getElementById('visits-total').textContent = total.toLocaleString('zh-CN');
+      document.querySelector('.visits').hidden = false;
+    } catch { /* The launcher also works on static hosts without a counter. */ }
+  }
+
   for (const link of document.querySelectorAll('.play, .random')) {
     link.addEventListener('click', record);
     link.addEventListener('auxclick', record);
@@ -123,4 +136,5 @@
   });
   nav.hidden = false;
   render();
+  showVisits();
 })();
