@@ -225,6 +225,8 @@ h3 small {
 .violet { background: #382d60; color: #cbb1ff; }
 .blue { background: #203d62; color: #82cfff; }
 .gold { background: #4a382d; color: #ffcb78; }
+.red { background: #502b35; color: #ffacaf; }
+.green { background: #244334; color: #a1e5a7; }
 .details p { text-wrap: balance; margin: 8px 0 22px; font-size: 15px; color: var(--muted); line-height: 1.6; }
 .play {
   min-height: 44px;

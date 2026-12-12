@@ -25,4 +25,18 @@
       <p><a href="https://goldminer.kenshi.top/"><strong>立即游玩</strong></a></p>
     </td>
   </tr>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <a href="https://red-alert.kenshi.top/"><img src="https://games.kenshi.top/assets/red-alert.webp" alt="游玩红色警戒2" width="100%"></a>
+      <h3><a href="https://red-alert.kenshi.top/">红色警戒2</a></h3>
+      <p>采矿、建造基地，指挥坦克赢下遭遇战。</p>
+      <p><a href="https://red-alert.kenshi.top/"><strong>立即游玩</strong></a></p>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="https://plants-vs-zombies.kenshi.top/"><img src="https://games.kenshi.top/assets/plants-vs-zombies.webp" alt="游玩植物大战僵尸" width="100%"></a>
+      <h3><a href="https://plants-vs-zombies.kenshi.top/">植物大战僵尸</a></h3>
+      <p>种下向日葵和豌豆射手，守住自家草坪。</p>
+      <p><a href="https://plants-vs-zombies.kenshi.top/"><strong>立即游玩</strong></a></p>
+    </td>
+  </tr>
 </table>

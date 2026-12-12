@@ -22,5 +22,21 @@
     "color": "gold",
     "description": "看准时机出钩，帮小猫捞起黄金和宝石。",
     "url": "https://goldminer.kenshi.top/"
+  },
+  {
+    "repo": "red-alert",
+    "name": "红色警戒2",
+    "genre": "即时战略",
+    "color": "red",
+    "description": "采矿、建造基地，指挥坦克赢下遭遇战。",
+    "url": "https://red-alert.kenshi.top/"
+  },
+  {
+    "repo": "plants-vs-zombies",
+    "name": "植物大战僵尸",
+    "genre": "塔防",
+    "color": "green",
+    "description": "种下向日葵和豌豆射手，守住自家草坪。",
+    "url": "https://plants-vs-zombies.kenshi.top/"
   }
 ]
