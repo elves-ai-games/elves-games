@@ -1,5 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+from http.client import HTTPConnection
 import hashlib
 import io
 import json
@@ -73,6 +74,20 @@ class SiteTest(unittest.TestCase):
         with ThreadPoolExecutor(max_workers=6) as pool:
             visits = [pool.submit(self.visit) for _ in range(12)]
             self.assertEqual(sorted(v.result()['total'] for v in visits), list(range(1, 13)))
+
+    def test_chunked_visit_through_tunnel(self):
+        client = HTTPConnection(*self.httpd.server_address, timeout=3)
+        self.addCleanup(client.close)
+        client.request('POST', '/api/visits', body=iter(()), encode_chunked=True)
+        response = client.getresponse()
+        self.assertEqual(response.status, 200)
+        self.assertEqual(json.load(response), {'today': 1, 'total': 1})
+        client.request('GET', '/healthz')
+        self.assertEqual(client.getresponse().read(), b'ok\n')
+        client.request('POST', '/api/visits', body=iter([b'x']), encode_chunked=True)
+        with client.getresponse() as response:
+            self.assertEqual(response.status, 400)
+        self.assertEqual(self.visit()['total'], 2)
 
     def test_guarded_visit_endpoint(self):
         self.publish(1)

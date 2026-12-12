@@ -145,7 +145,15 @@ class Site(BaseHTTPRequestHandler):
             return self.send_error(404)
         if self.headers.get('Sec-Fetch-Site', 'same-origin') != 'same-origin':
             return self.send_error(403)
-        if self.headers.get('Content-Length', '0') != '0' or 'Transfer-Encoding' in self.headers:
+        # The tunnel may send an empty POST as a single terminating chunk.
+        # Consume it before reading the next request on this connection.
+        lengths = self.headers.get_all('Content-Length', [])
+        encodings = self.headers.get_all('Transfer-Encoding', [])
+        if encodings:
+            if (lengths or len(encodings) != 1 or encodings[0].lower() != 'chunked'
+                    or self.rfile.read(5) != b'0\r\n\r\n'):
+                return self.send_error(400)
+        elif lengths and lengths != ['0']:
             return self.send_error(400)
         try:
             counts = record_visit(self.server.releases.parent / 'visits.sqlite3')
